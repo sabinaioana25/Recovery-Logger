@@ -4,9 +4,8 @@ import com.example.recoverylogger.domain.common.DataResult
 import com.example.recoverylogger.domain.model.entry.Entry
 import com.example.recoverylogger.domain.model.question.Answer
 import com.example.recoverylogger.domain.model.question.FundoplicationQuestionnaire
-import com.example.recoverylogger.domain.model.question.QuestionType
-import com.example.recoverylogger.domain.model.question.YesNoValue
 import com.example.recoverylogger.domain.usecase.SaveEntryUseCase
+import com.example.recoverylogger.domain.user.CurrentUserProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +20,17 @@ import kotlin.uuid.Uuid
 
 class QuestionnaireViewModel(
     private val saveEntryUseCase: SaveEntryUseCase,
-    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default)
+    private val currentUserProvider: CurrentUserProvider,
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default),
+    initialAnswers: Map<String, Answer> = emptyMap(),
+    initialIndex: Int = 0
 ) {
-    private val _state = MutableStateFlow(QuestionnaireState())
+    private val _state = MutableStateFlow(
+        QuestionnaireState(
+            currentIndex = initialIndex.coerceIn(FundoplicationQuestionnaire.questions.indices),
+            answers = initialAnswers
+        )
+    )
     val state: StateFlow<QuestionnaireState> = _state.asStateFlow()
 
     fun processIntent(intent: QuestionnaireIntent) {
@@ -32,27 +39,13 @@ class QuestionnaireViewModel(
             is QuestionnaireIntent.Next -> goToNext()
             is QuestionnaireIntent.Previous -> goToPrevious()
             is QuestionnaireIntent.Submit -> submitEntry()
-            is QuestionnaireIntent.Back -> Unit
             is QuestionnaireIntent.DismissError -> _state.update { it.copy(error = null) }
         }
     }
 
-    private fun recordAnswer(questionId: String, value: Any) {
-        val question = FundoplicationQuestionnaire.questions.find { it.id == questionId } ?: return
-        val answer = when (question.type) {
-            QuestionType.SCALE -> Answer.Scale(value as Int)
-            QuestionType.YES_NO -> {
-                val yesNoValue = when (value) {
-                    "Yes" -> YesNoValue.YES
-                    "No" -> YesNoValue.NO
-                    else -> YesNoValue.NA
-                }
-                Answer.YesNo(yesNoValue)
-            }
-            QuestionType.MULTIPLE_CHOICE -> Answer.Choice(value as String)
-            QuestionType.TEXT -> Answer.Text(value as String)
-        }
-        _state.update { it.copy(answers = it.answers + (questionId to answer)) }
+    private fun recordAnswer(questionId: String, value: Answer) {
+        if (FundoplicationQuestionnaire.questions.none { it.id == questionId }) return
+        _state.update { it.copy(answers = it.answers + (questionId to value)) }
     }
 
     private fun goToNext() {
@@ -91,18 +84,18 @@ class QuestionnaireViewModel(
 
         val entry = Entry(
             id = Uuid.random().toString(),
-            userId = "current_user_id",
+            userId = currentUserProvider.currentUserId(),
             entryDate = Clock.System.now().toEpochMilliseconds(),
-            responses = s.answers
+            responses = s.answersToSubmit
         )
 
+        _state.update {
+            it.copy(
+                loadingState = LoadingState.InProgress(LoadingState.Operation.SUBMITTING_ENTRY),
+                error = null
+            )
+        }
         scope.launch {
-            _state.update {
-                it.copy(
-                    loadingState = LoadingState.InProgress(LoadingState.Operation.SUBMITTING_ENTRY),
-                    error = null
-                )
-            }
             when (val result = saveEntryUseCase(entry)) {
                 is DataResult.Success -> _state.update {
                     it.copy(

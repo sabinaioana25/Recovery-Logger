@@ -15,8 +15,8 @@ import com.example.recoverylogger.domain.model.question.Question
 @Composable
 internal fun MultipleChoiceInput(
     question: Question,
-    currentAnswer: Any?,
-    onAnswer: (Any) -> Unit,
+    currentAnswer: Answer?,
+    onAnswer: (Answer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     FlowRow(
@@ -27,7 +27,7 @@ internal fun MultipleChoiceInput(
             val selected = (currentAnswer as? Answer.Choice)?.value == option
             FilterChip(
                 selected = selected,
-                onClick = { onAnswer(option) },
+                onClick = { onAnswer(Answer.Choice(option)) },
                 label = { Text(option) }
             )
         }

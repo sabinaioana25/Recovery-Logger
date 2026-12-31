@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.recoverylogger.domain.model.question.Answer
 import com.example.recoverylogger.domain.model.question.Question
 import com.example.recoverylogger.domain.model.question.QuestionType
 import com.example.recoverylogger.presentation.questionnaire.inputs.MultipleChoiceInput
@@ -19,8 +20,8 @@ import com.example.recoverylogger.presentation.questionnaire.inputs.YesNoInput
 @Composable
 fun QuestionContent(
     question: Question,
-    currentAnswer: Any?,
-    onAnswer: (Any) -> Unit,
+    currentAnswer: Answer?,
+    onAnswer: (Answer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {

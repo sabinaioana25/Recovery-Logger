@@ -9,13 +9,13 @@ import com.example.recoverylogger.domain.model.question.Answer
 
 @Composable
 internal fun TextInput(
-    currentAnswer: Any?,
-    onAnswer: (Any) -> Unit,
+    currentAnswer: Answer?,
+    onAnswer: (Answer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = (currentAnswer as? Answer.Text)?.value ?: "",
-        onValueChange = { onAnswer(it) },
+        onValueChange = { onAnswer(Answer.Text(it)) },
         placeholder = { Text("Type your answer here…") },
         minLines = 3,
         modifier = modifier.fillMaxWidth()

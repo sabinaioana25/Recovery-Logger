@@ -21,7 +21,7 @@ class EntryViewModel(
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default)
 ) {
 
-    private val _uiState = MutableStateFlow(EntryUiState())
+    private val _uiState = MutableStateFlow(EntryUiState(isLoading = true))
     val uiState: StateFlow<EntryUiState> = _uiState.asStateFlow()
 
     init {
@@ -51,7 +51,7 @@ fun Entry.toUiModel(): EntryUiModel {
 
     return EntryUiModel(
         id = id,
-        displayDate = "$day ${local.dayOfMonth} $month",
+        displayDate = "$day ${local.day} $month",
         heartburnScore = (responses["q1_heartburn"] as? Answer.Scale)?.value,
         hasDifficultySwallowing = when (responses["q2_swallowing"]) {
             is Answer.YesNo -> when ((responses["q2_swallowing"] as Answer.YesNo).value) {

@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class EntryViewModelTest {
 
     private val fakeRepository = FakeEntryRepository()
-    private val getEntriesUseCase = GetEntriesUseCase(fakeRepository)
+    private val getEntriesUseCase = GetEntriesUseCase(fakeRepository) { "user-1" }
 
     @BeforeTest
     fun setup() {
@@ -72,6 +72,15 @@ class EntryViewModelTest {
         assertFalse(state.entries.first().hasDifficultySwallowing!!)
         assertEquals("Mild", state.entries.first().bloatingLevel)
         assertNull(state.error)
+    }
+
+    @Test
+    fun `entries of other patients are not shown`() = runTest {
+        fakeRepository.entries = listOf(makeEntry("mine"), makeEntry("theirs", userId = "user-2"))
+        val viewModel = EntryViewModel(getEntriesUseCase, this)
+        advanceUntilIdle()
+
+        assertEquals(listOf("mine"), viewModel.uiState.value.entries.map { it.id })
     }
 
     @Test
@@ -160,10 +169,11 @@ class EntryViewModelTest {
 
     private fun makeEntry(
         id: String = "test-id",
-        responses: Map<String, Answer> = emptyMap()
+        responses: Map<String, Answer> = emptyMap(),
+        userId: String = "user-1"
     ) = Entry(
         id = id,
-        userId = "user-1",
+        userId = userId,
         entryDate = 1_714_300_800_000L, // Mon 28 Apr 2024
         responses = responses
     )

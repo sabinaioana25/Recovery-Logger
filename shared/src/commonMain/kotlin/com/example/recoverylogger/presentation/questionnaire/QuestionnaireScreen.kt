@@ -57,7 +57,7 @@ fun QuestionnaireScreen(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Question ${state.currentIndex} of ${state.visibleQuestions.size - 1}",
+                text = "Question ${state.currentPosition} of ${state.visibleQuestions.size}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -90,17 +90,15 @@ fun QuestionnaireScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = {
-                        if (state.isFirstQuestion) {
-                            onIntent(QuestionnaireIntent.Back)
-                        } else {
-                            onIntent(QuestionnaireIntent.Previous)
-                        }
-                    },
-                    enabled = true
-                ) {
-                    Text(if (state.isFirstQuestion) "Cancel" else "Back")
+                if (state.isFirstQuestion) {
+                    Spacer(modifier = Modifier.width(1.dp))
+                } else {
+                    TextButton(
+                        onClick = { onIntent(QuestionnaireIntent.Previous) },
+                        enabled = !state.isSubmitting
+                    ) {
+                        Text("Back")
+                    }
                 }
 
                 if (state.isLastQuestion) {

@@ -53,6 +53,13 @@ object FundoplicationQuestionnaire : QuestionnaireDefinition {
       order = 7,
       required = false
     ),
+    Question(
+      id = "q8_concerns",
+      text = "Any concerns you want to note?",
+      type = QuestionType.TEXT,
+      order = 8,
+      required = false
+    ),
   )
 
   override fun shouldSkipQuestion(questionId: String, answers: Map<String, Answer>): Boolean {
