@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 class EntryViewModel(
@@ -45,7 +45,7 @@ class EntryViewModel(
 
 fun Entry.toUiModel(): EntryUiModel {
     val local = Instant.fromEpochMilliseconds(entryDate)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
     val day = local.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
     val month = local.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
 
