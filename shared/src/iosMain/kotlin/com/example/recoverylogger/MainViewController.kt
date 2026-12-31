@@ -17,7 +17,10 @@ private enum class Screen { Questionnaire, Success, EntryLog }
 
 fun MainViewController() = ComposeUIViewController {
     val questionnaireVm = remember {
-        QuestionnaireViewModel(IosServiceLocator.saveEntryUseCase)
+        QuestionnaireViewModel(
+            saveEntryUseCase = IosServiceLocator.saveEntryUseCase,
+            currentUserProvider = IosServiceLocator.currentUserProvider
+        )
     }
     val entryVm = remember {
         EntryViewModel(IosServiceLocator.getEntriesUseCase)

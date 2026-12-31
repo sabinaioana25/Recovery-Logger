@@ -19,6 +19,12 @@ data class QuestionnaireState(
     val visibleQuestions: List<Question>
         get() = presenter.getVisibleQuestions(answers)
 
+    val currentPosition: Int
+        get() = presenter.visiblePosition(currentIndex, answers)
+
+    val answersToSubmit: Map<String, Answer>
+        get() = presenter.answersToSubmit(answers)
+
     val currentQuestion: Question get() = questions[currentIndex]
     val isFirstQuestion: Boolean get() = currentIndex == 0
 

@@ -37,6 +37,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -67,9 +71,14 @@ dependencies {
     implementation(libs.android.credentials.play.services)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.common)
-    implementation(libs.firebase.firestore)
     implementation(libs.google.id)
     implementation(libs.play.services.auth)
 
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
 }

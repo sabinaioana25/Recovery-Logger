@@ -92,7 +92,7 @@ fun SuccessScreen(
 }
 
 @Composable
-private fun AnswerCard(question: String, answer: Any) {
+private fun AnswerCard(question: String, answer: Answer) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -117,7 +117,7 @@ private fun AnswerCard(question: String, answer: Any) {
     }
 }
 
-private fun formatAnswer(answer: Any): String = when (answer) {
+private fun formatAnswer(answer: Answer): String = when (answer) {
     is Answer.Scale -> answer.value.toString()
     is Answer.YesNo -> when (answer.value) {
         YesNoValue.YES -> "Yes"
@@ -126,10 +126,9 @@ private fun formatAnswer(answer: Any): String = when (answer) {
     }
     is Answer.Choice -> answer.value
     is Answer.Text -> answer.value
-    else -> answer.toString()
 }
 
-private fun answerColor(answer: Any): Color = when {
+private fun answerColor(answer: Answer): Color = when {
     answer is Answer.Scale && answer.value >= 7 -> Color(0xFFC62828)
     answer is Answer.Scale && answer.value >= 4 -> Color(0xFFF9A825)
     answer is Answer.Scale -> Color(0xFF2E7D32)

@@ -28,9 +28,6 @@ insertEntry:
 INSERT OR REPLACE INTO recovery_entry
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
-getAllEntries:
-SELECT * FROM recovery_entry ORDER BY entryDate DESC;
-
 getEntriesByUser:
 SELECT * FROM recovery_entry WHERE userId = ? ORDER BY entryDate DESC;
 

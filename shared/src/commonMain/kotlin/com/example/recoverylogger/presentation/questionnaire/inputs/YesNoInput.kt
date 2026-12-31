@@ -14,26 +14,18 @@ import com.example.recoverylogger.domain.model.question.YesNoValue
 
 @Composable
 internal fun YesNoInput(
-    currentAnswer: Any?,
-    onAnswer: (Any) -> Unit,
+    currentAnswer: Answer?,
+    onAnswer: (Answer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        listOf("Yes", "No").forEach { option ->
-            val answerValue = when (currentAnswer) {
-                is Answer.YesNo -> when (currentAnswer.value) {
-                    YesNoValue.YES -> "Yes"
-                    YesNoValue.NO -> "No"
-                    YesNoValue.NA -> null
-                }
-                else -> null
-            }
-            val selected = answerValue == option
+        listOf(YesNoValue.YES to "Yes", YesNoValue.NO to "No").forEach { (option, label) ->
+            val selected = (currentAnswer as? Answer.YesNo)?.value == option
             Button(
-                onClick = { onAnswer(option) },
+                onClick = { onAnswer(Answer.YesNo(option)) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.surfaceVariant,
@@ -41,7 +33,7 @@ internal fun YesNoInput(
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             ) {
-                Text(option)
+                Text(label)
             }
         }
     }

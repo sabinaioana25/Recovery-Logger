@@ -2,6 +2,7 @@ package com.example.recoverylogger.android.presentation.navigation
 
 import android.app.Activity.RESULT_OK
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -18,7 +19,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import com.example.recoverylogger.android.NoteScreen
 import com.example.recoverylogger.android.presentation.entry.EntryLogAndroidViewModel
 import com.example.recoverylogger.android.presentation.profile.ProfileScreen
 import com.example.recoverylogger.android.presentation.questionnaire.QuestionnaireAndroidViewModel
@@ -26,15 +26,14 @@ import com.example.recoverylogger.android.presentation.sign_in.GoogleAuthUIClien
 import com.example.recoverylogger.android.presentation.sign_in.SignInScreen
 import com.example.recoverylogger.android.presentation.sign_in.SignInViewModel
 import com.example.recoverylogger.presentation.entry.EntryLogContent
-import com.example.recoverylogger.presentation.note.NoteViewModel
+import com.example.recoverylogger.presentation.questionnaire.QuestionnaireIntent
 import com.example.recoverylogger.presentation.questionnaire.QuestionnaireScreenHoist
 import com.example.recoverylogger.presentation.questionnaire.SuccessScreen
 import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavigator(
-  googleAuthUiClient: GoogleAuthUIClient,
-  noteViewModel: NoteViewModel
+  googleAuthUiClient: GoogleAuthUIClient
 ) {
   val navController = rememberNavController()
   val context = LocalContext.current
@@ -53,6 +52,13 @@ fun AppNavigator(
         }
         val androidViewModel = hiltViewModel<QuestionnaireAndroidViewModel>(parentEntry)
 
+        val state by androidViewModel.state.collectAsStateWithLifecycle()
+
+        // System back goes to the previous question instead of leaving the questionnaire.
+        BackHandler(enabled = !state.isFirstQuestion && !state.isSubmitted) {
+          if (!state.isSubmitting) androidViewModel.processIntent(QuestionnaireIntent.Previous)
+        }
+
         QuestionnaireScreenHoist(
           viewModel = androidViewModel.viewModel,
           onEntrySubmitted = {
@@ -70,9 +76,17 @@ fun AppNavigator(
         val viewModel = hiltViewModel<QuestionnaireAndroidViewModel>(parentEntry)
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        state.lastSubmittedEntry?.let { entry ->
+        val submittedEntry = state.lastSubmittedEntry
+        if (submittedEntry == null) {
+          // The summary isn't kept if Android closes the app here; the entry itself is saved.
+          LaunchedEffect(Unit) {
+            navController.navigate(Route.PROFILE) {
+              popUpTo(Route.ENTRY_FLOW) { inclusive = true }
+            }
+          }
+        } else {
           SuccessScreen(
-            entry = entry,
+            entry = submittedEntry,
             onDone = {
               navController.navigate(Route.PROFILE) {
                 popUpTo(Route.ENTRY_FLOW) { inclusive = true }
@@ -121,7 +135,7 @@ fun AppNavigator(
             Toast.LENGTH_LONG
           ).show()
 
-          navController.navigate(Route.NOTE) {
+          navController.navigate(Route.PROFILE) {
             popUpTo(Route.SIGN_IN) {
               inclusive = true
             }
@@ -152,18 +166,11 @@ fun AppNavigator(
             navController.navigate(Route.SIGN_IN)
           }
         },
-        onGoToNotes = { navController.navigate(Route.NOTE) },
+        onNewEntry = { navController.navigate(Route.ENTRY_FLOW) },
+        onSignIn = { navController.navigate(Route.SIGN_IN) },
         onViewEntries = { navController.navigate(Route.ENTRY_LOG) }
       )
     }
 
-    composable(Route.NOTE) {
-     NoteScreen(
-       viewModel = noteViewModel,
-       onProfileClick = {
-         navController.navigate(Route.PROFILE)
-       }
-     )
-    }
   }
 }

@@ -9,6 +9,20 @@ class QuestionnairePresenter(private val questionnaire: QuestionnaireDefinition)
         return questionnaire.questions.filterNot { questionnaire.shouldSkipQuestion(it.id, answers) }
     }
 
+    /** 1-based position among the questions the patient actually sees. */
+    fun visiblePosition(currentIndex: Int, answers: Map<String, Answer>): Int {
+        val currentId = questionnaire.questions.getOrNull(currentIndex)?.id
+        return getVisibleQuestions(answers).indexOfFirst { it.id == currentId }.coerceAtLeast(0) + 1
+    }
+
+    /** Drops answers to questions that ended up hidden, and text left blank. */
+    fun answersToSubmit(answers: Map<String, Answer>): Map<String, Answer> {
+        val visibleIds = getVisibleQuestions(answers).map { it.id }.toSet()
+        return answers.filter { (id, answer) ->
+            id in visibleIds && !(answer is Answer.Text && answer.value.isBlank())
+        }
+    }
+
     fun calculateProgress(currentIndex: Int, answers: Map<String, Answer>): Float {
         val visibleQuestions = getVisibleQuestions(answers)
         val currentQuestion = questionnaire.questions.getOrNull(currentIndex) ?: return 0f

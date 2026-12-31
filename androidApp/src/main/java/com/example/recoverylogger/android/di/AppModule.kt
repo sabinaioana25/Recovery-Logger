@@ -2,11 +2,13 @@ package com.example.recoverylogger.android.di
 
 import android.content.Context
 import com.example.recoverylogger.DatabaseDriverFactory
+import com.example.recoverylogger.android.data.AndroidCurrentUserProvider
 import com.example.recoverylogger.data.repository.EntryRepositoryImpl
 import com.example.recoverylogger.db.AppDatabase
 import com.example.recoverylogger.domain.repository.EntryRepository
 import com.example.recoverylogger.domain.usecase.GetEntriesUseCase
 import com.example.recoverylogger.domain.usecase.SaveEntryUseCase
+import com.example.recoverylogger.domain.user.CurrentUserProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,6 +38,11 @@ object AppModule {
     fun provideEntryRepository(database: AppDatabase): EntryRepository =
         EntryRepositoryImpl(database)
 
+    @Provides
+    @Singleton
+    fun provideCurrentUserProvider(@ApplicationContext context: Context): CurrentUserProvider =
+        AndroidCurrentUserProvider(context)
+
     // Use cases are plain shared-module classes — Hilt provides them here
     @Provides
     @Singleton
@@ -44,6 +51,9 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideGetEntriesUseCase(repository: EntryRepository): GetEntriesUseCase =
-        GetEntriesUseCase(repository)
+    fun provideGetEntriesUseCase(
+        repository: EntryRepository,
+        currentUserProvider: CurrentUserProvider
+    ): GetEntriesUseCase =
+        GetEntriesUseCase(repository, currentUserProvider)
 }

@@ -9,14 +9,18 @@ class FakeEntryRepository : EntryRepository {
     var shouldThrow: Boolean = false
     val savedEntries: MutableList<Entry> = mutableListOf()
 
-    override suspend fun getEntries(): List<Entry> {
+    override suspend fun getEntries(userId: String): List<Entry> {
         if (shouldThrow) throw Exception("Network error")
-        return entries
+        return entries.filter { it.userId == userId }
     }
 
     override suspend fun saveEntry(entry: Entry) {
         if (shouldThrow) throw Exception("Network error")
         savedEntries.add(entry)
+    }
+
+    override suspend fun deleteEntry(id: String) {
+        entries = entries.filterNot { it.id == id }
     }
 
     fun reset() {

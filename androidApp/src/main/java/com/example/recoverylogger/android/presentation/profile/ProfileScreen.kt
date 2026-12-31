@@ -22,7 +22,8 @@ import com.example.recoverylogger.android.presentation.sign_in.UserData
 fun ProfileScreen(
     userData: UserData?,
     onSignOut: () -> Unit,
-    onGoToNotes: () -> Unit,
+    onSignIn: () -> Unit,
+    onNewEntry: () -> Unit,
     onViewEntries: () -> Unit
   ) {
     Scaffold(
@@ -44,8 +45,8 @@ fun ProfileScreen(
           Spacer(modifier = Modifier.height(16.dp))
         }
 
-        Button(onClick = onGoToNotes) {
-          Text(text = "My Notes")
+        Button(onClick = onNewEntry) {
+          Text(text = "New Entry")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -56,8 +57,14 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Button(onClick = onSignOut) {
-          Text(text = "Sign out")
+        if (userData == null) {
+          Button(onClick = onSignIn) {
+            Text(text = "Sign in")
+          }
+        } else {
+          Button(onClick = onSignOut) {
+            Text(text = "Sign out")
+          }
         }
       }
     }

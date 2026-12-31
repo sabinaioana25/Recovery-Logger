@@ -12,8 +12,8 @@ import kotlin.time.Clock
 
 class EntryRepositoryImpl(private val database: AppDatabase) : EntryRepository {
 
-    override suspend fun getEntries(): List<Entry> = withContext(Dispatchers.Default) {
-        database.entryQueries.getAllEntries().executeAsList().map { it.toDomain() }
+    override suspend fun getEntries(userId: String): List<Entry> = withContext(Dispatchers.Default) {
+        database.entryQueries.getEntriesByUser(userId).executeAsList().map { it.toDomain() }
     }
 
     override suspend fun saveEntry(entry: Entry): Unit = withContext(Dispatchers.Default) {
@@ -40,8 +40,8 @@ class EntryRepositoryImpl(private val database: AppDatabase) : EntryRepository {
         )
     }
 
-    override suspend fun deleteEntry(entry: String) {
-      TODO("Not yet implemented")
+    override suspend fun deleteEntry(id: String): Unit = withContext(Dispatchers.Default) {
+        database.entryQueries.deleteEntry(id)
     }
 }
 

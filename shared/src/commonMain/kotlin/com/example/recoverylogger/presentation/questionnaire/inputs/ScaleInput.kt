@@ -1,49 +1,42 @@
 package com.example.recoverylogger.presentation.questionnaire.inputs
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.example.recoverylogger.domain.model.question.Answer
 import com.example.recoverylogger.domain.model.question.Question
 
+/**
+ * One button per score. Nothing is selected until the patient taps, so an untouched question can't
+ * be mistaken for the lowest score.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ScaleInput(
     question: Question,
-    currentAnswer: Any?,
-    onAnswer: (Any) -> Unit,
+    currentAnswer: Answer?,
+    onAnswer: (Answer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val min = question.rangeMin ?: 1
     val max = question.rangeMax ?: 10
-    val value = (currentAnswer as? Answer.Scale)?.value ?: min
+    val selectedValue = (currentAnswer as? Answer.Scale)?.value
 
-    Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text("$min", style = MaterialTheme.typography.bodySmall)
-            Text(
-                text = "$value",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        (min..max).forEach { value ->
+            FilterChip(
+                selected = value == selectedValue,
+                onClick = { onAnswer(Answer.Scale(value)) },
+                label = { Text("$value") }
             )
-            Text("$max", style = MaterialTheme.typography.bodySmall)
         }
-        Slider(
-            value = value.toFloat(),
-            onValueChange = { onAnswer(it.toInt()) },
-            valueRange = min.toFloat()..max.toFloat(),
-            steps = (max - min - 1).coerceAtLeast(0),
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
