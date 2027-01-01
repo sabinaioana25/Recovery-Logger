@@ -8,7 +8,9 @@ data class Question(
   val order: Int,
   val rangeMin: Int? = 0,
   val rangeMax: Int? = 10,
-  val options: List<String> = emptyList()
+  val options: List<String> = emptyList(),
+  /** Short help shown under the question, such as what each end of a scale means. */
+  val hint: String? = null
 )
 
 enum class QuestionType {
