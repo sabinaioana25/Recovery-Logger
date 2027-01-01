@@ -7,7 +7,6 @@ captures
 .externalNativeBuild
 .cxx
 local.properties
-xcuserdata
 google-services.json
 
 .kotlin
