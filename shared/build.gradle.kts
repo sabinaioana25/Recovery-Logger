@@ -25,16 +25,6 @@ kotlin {
     optIn.add("kotlin.uuid.ExperimentalUuidApi")
   }
 
-  listOf(
-    iosArm64(),
-    iosSimulatorArm64()
-  ).forEach {
-    it.binaries.framework {
-      baseName = "shared"
-      isStatic = true
-    }
-  }
-
   sourceSets {
     commonMain.dependencies {
       implementation(libs.cmp.foundation)
@@ -53,10 +43,6 @@ kotlin {
     commonTest.dependencies {
       implementation(libs.kotlin.test)
       implementation(libs.kotlinx.coroutines.test)
-    }
-
-    iosMain.dependencies {
-      implementation(libs.sql.native.driver)
     }
   }
 }

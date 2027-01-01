@@ -64,7 +64,6 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 
 # SQLDelight
 sql-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqlDelight" }
-sql-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelight" }
 sql-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqlDelight" }
 
 [plugins]
