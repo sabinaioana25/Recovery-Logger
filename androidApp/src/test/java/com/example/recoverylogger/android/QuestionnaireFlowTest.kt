@@ -44,6 +44,7 @@ class QuestionnaireFlowTest {
     @Test
     fun patientCanAnswerSubmitAndSeeTheEntry() {
         compose.onNodeWithText("Question 1 of 7").assertIsDisplayed()
+        compose.onNodeWithText("1 = none, 10 = worst").assertIsDisplayed()
         compose.onNodeWithText("Next").assertIsNotEnabled()
         tap("1")
         compose.onNodeWithText("Next").assertIsEnabled()

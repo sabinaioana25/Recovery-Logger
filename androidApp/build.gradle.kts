@@ -1,7 +1,5 @@
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.ksp)
@@ -14,7 +12,11 @@ kotlin {
 
 android {
     namespace = "com.example.recoverylogger"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "com.example.recoverylogger"
         minSdk = 24
@@ -41,10 +43,6 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 dependencies {
@@ -57,20 +55,19 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material3)
     implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     ksp(libs.hilt.compiler)
 
     // Firebase dependencies
     implementation(platform(libs.firebase.bom))
-    implementation(libs.androidx.activity.ktx)
     implementation(libs.android.credentials)
     implementation(libs.android.credentials.play.services)
     implementation(libs.firebase.auth)
-    implementation(libs.firebase.common)
     implementation(libs.google.id)
     implementation(libs.play.services.auth)
 

@@ -8,7 +8,8 @@ object FundoplicationQuestionnaire : QuestionnaireDefinition {
       type = QuestionType.SCALE,
       order = 1,
       rangeMin = 1,
-      rangeMax = 10
+      rangeMax = 10,
+      hint = "1 = none, 10 = worst"
     ),
     Question(
       id = "q2_swallowing",

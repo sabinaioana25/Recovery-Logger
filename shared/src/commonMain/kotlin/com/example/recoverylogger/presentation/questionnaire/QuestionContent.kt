@@ -31,6 +31,14 @@ fun QuestionContent(
             fontWeight = FontWeight.SemiBold
         )
 
+        question.hint?.let { hint ->
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         if (!question.required) {
             Text(
                 text = "Optional",
